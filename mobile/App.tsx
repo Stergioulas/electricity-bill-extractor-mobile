@@ -15,18 +15,46 @@ import {
 
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
+import { File } from "expo-file-system";
+import { fetch as expoFetch } from "expo/fetch";
 
 type SelectedFile = {
   name: string;
   uri: string;
   type: "pdf" | "image";
+  mimeType?: string;
 };
+
+type ExtractionResponse = {
+  data: {
+    full_name: string | null;
+    street_address: string | null;
+    postal_code: string | null;
+    city_or_area: string | null;
+    supply_number: string | null;
+    provider: string | null;
+    field_notes: string[];
+  };
+  response_time_seconds: number;
+  usage: {
+    input_tokens: number;
+    output_tokens: number;
+  };
+  model: string;
+  paid_tier_equivalent_cost_usd: number;
+};
+
+const API_BASE_URL = "http://192.168.1.37:8000";
 
 export default function App() {
   const [sheetVisible, setSheetVisible] = useState(false);
   const [selectedFile, setSelectedFile] =
     useState<SelectedFile | null>(null);
   const [loading, setLoading] = useState(false);
+  
+  const [extracting, setExtracting] = useState(false);
+  const [extractionResult, setExtractionResult] =
+    useState<ExtractionResponse | null>(null);
 
   const selectPDF = async () => {
     try {
@@ -42,11 +70,11 @@ export default function App() {
         const file = result.assets[0];
 
         setSelectedFile({
-          name: file.name,
-          uri: file.uri,
-          type: "pdf",
-        });
-
+  name: file.name,
+  uri: file.uri,
+  type: "pdf",
+  mimeType: file.mimeType || "application/pdf",
+});
         setSheetVisible(false);
       }
     } catch (error) {
@@ -81,10 +109,11 @@ export default function App() {
         const photo = result.assets[0];
 
         setSelectedFile({
-          name: photo.fileName || "Λογαριασμός από φωτογραφία",
-          uri: photo.uri,
-          type: "image",
-        });
+  name: photo.fileName || "Logariasmos.jpg",
+  uri: photo.uri,
+  type: "image",
+  mimeType: photo.mimeType || "image/jpeg",
+});
 
         setSheetVisible(false);
       }
@@ -120,10 +149,11 @@ export default function App() {
         const photo = result.assets[0];
 
         setSelectedFile({
-          name: photo.fileName || "Νέα φωτογραφία λογαριασμού",
-          uri: photo.uri,
-          type: "image",
-        });
+  name: photo.fileName || "Logariasmos.jpg",
+  uri: photo.uri,
+  type: "image",
+  mimeType: photo.mimeType || "image/jpeg",
+});
 
         setSheetVisible(false);
       }
@@ -133,9 +163,58 @@ export default function App() {
       setLoading(false);
     }
   };
+const extractBill = async () => {
+  if (!selectedFile) {
+    Alert.alert("Προσοχή", "Επίλεξε πρώτα έναν λογαριασμό.");
+    return;
+  }
+
+  try {
+    setExtracting(true);
+    setExtractionResult(null);
+
+    const formData = new FormData();
+
+    // Expo File + expo/fetch για σωστή multipart αποστολή αρχείων.
+    const file = new File(selectedFile.uri);
+    formData.append("file", file, selectedFile.name);
+
+    const response = await expoFetch(
+      `${API_BASE_URL}/api/v1/extract`,
+      {
+        method: "POST",
+        body: formData,
+      }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        result.detail || "Αποτυχία αναγνώρισης λογαριασμού."
+      );
+    }
+
+    setExtractionResult(result);
+
+    Alert.alert(
+      "Επιτυχία!",
+      "Ο λογαριασμός αναγνωρίστηκε επιτυχώς."
+    );
+
+  } catch (error) {
+    Alert.alert(
+      "Σφάλμα",
+      error instanceof Error ? error.message : "Κάτι πήγε στραβά."
+    );
+  } finally {
+    setExtracting(false);
+  }
+};
 
   const removeFile = () => {
     setSelectedFile(null);
+    setExtractionResult(null);
   };
 
   return (
@@ -250,7 +329,68 @@ export default function App() {
             )}
           </View>
         )}
+{selectedFile && (
+  <Pressable
+    style={[
+      styles.primaryButton,
+      extracting && { opacity: 0.6 },
+    ]}
+    onPress={extractBill}
+    disabled={extracting}
+  >
+    <Text style={styles.primaryButtonText}>
+      {extracting
+        ? "Γίνεται αναγνώριση..."
+        : "Αναγνώριση λογαριασμού"}
+    </Text>
 
+    <Text style={styles.arrow}>→</Text>
+  </Pressable>
+)}
+
+       {extractionResult && (
+  <View style={styles.resultCard}>
+    <Text style={styles.resultTitle}>
+      Αποτελέσματα αναγνώρισης
+    </Text>
+
+    <Text style={styles.resultLabel}>Ονοματεπώνυμο</Text>
+    <Text style={styles.resultValue}>
+      {extractionResult.data.full_name || "Δεν βρέθηκε"}
+    </Text>
+
+    <Text style={styles.resultLabel}>Διεύθυνση</Text>
+    <Text style={styles.resultValue}>
+      {extractionResult.data.street_address || "Δεν βρέθηκε"}
+    </Text>
+
+    <Text style={styles.resultLabel}>Τ.Κ.</Text>
+    <Text style={styles.resultValue}>
+      {extractionResult.data.postal_code || "Δεν βρέθηκε"}
+    </Text>
+
+    <Text style={styles.resultLabel}>Πόλη / Περιοχή</Text>
+    <Text style={styles.resultValue}>
+      {extractionResult.data.city_or_area || "Δεν βρέθηκε"}
+    </Text>
+
+    <Text style={styles.resultLabel}>Αριθμός παροχής</Text>
+    <Text style={styles.resultValue}>
+      {extractionResult.data.supply_number || "Δεν βρέθηκε"}
+    </Text>
+
+    <Text style={styles.resultLabel}>Πάροχος</Text>
+    <Text style={styles.resultValue}>
+      {extractionResult.data.provider || "Δεν βρέθηκε"}
+    </Text>
+
+    <Text style={styles.resultMetrics}>
+      Χρόνος: {extractionResult.response_time_seconds.toFixed(2)} sec
+      {"\n"}
+      Tokens: {extractionResult.usage.input_tokens} / {extractionResult.usage.output_tokens}
+    </Text>
+  </View>
+)}
         {/* HOW IT WORKS */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Πώς λειτουργεί</Text>
@@ -777,4 +917,40 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginTop: 12,
   },
+  resultCard: {
+  backgroundColor: "#FFFFFF",
+  borderRadius: 18,
+  padding: 18,
+  marginTop: 20,
+  marginBottom: 20,
+  borderWidth: 1,
+  borderColor: "#E5E7EB",
+},
+
+resultTitle: {
+  fontSize: 20,
+  fontWeight: "700",
+  color: "#172554",
+  marginBottom: 18,
+},
+
+resultLabel: {
+  fontSize: 13,
+  color: "#64748B",
+  marginTop: 12,
+},
+
+resultValue: {
+  fontSize: 16,
+  fontWeight: "600",
+  color: "#1E293B",
+  marginTop: 4,
+},
+
+resultMetrics: {
+  fontSize: 12,
+  color: "#64748B",
+  marginTop: 20,
+  lineHeight: 20,
+},
 });
