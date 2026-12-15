@@ -1,0 +1,14 @@
+# Backend
+backend/.env
+backend/.venv/
+backend/__pycache__/
+backend/*.pyc
+
+# Mobile
+mobile/node_modules/
+mobile/.expo/
+mobile/.env
+
+# General
+.DS_Store
+Thumbs.db

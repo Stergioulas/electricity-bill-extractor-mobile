@@ -1,0 +1,780 @@
+
+import React, { useState } from "react";
+import {
+  Alert,
+  Image,
+  Modal,
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+
+import * as DocumentPicker from "expo-document-picker";
+import * as ImagePicker from "expo-image-picker";
+
+type SelectedFile = {
+  name: string;
+  uri: string;
+  type: "pdf" | "image";
+};
+
+export default function App() {
+  const [sheetVisible, setSheetVisible] = useState(false);
+  const [selectedFile, setSelectedFile] =
+    useState<SelectedFile | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const selectPDF = async () => {
+    try {
+      setLoading(true);
+
+      const result = await DocumentPicker.getDocumentAsync({
+        type: "application/pdf",
+        copyToCacheDirectory: true,
+        multiple: false,
+      });
+
+      if (!result.canceled && result.assets.length > 0) {
+        const file = result.assets[0];
+
+        setSelectedFile({
+          name: file.name,
+          uri: file.uri,
+          type: "pdf",
+        });
+
+        setSheetVisible(false);
+      }
+    } catch (error) {
+      Alert.alert("Σφάλμα", "Δεν ήταν δυνατή η επιλογή του PDF.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const selectPhoto = async () => {
+    try {
+      setLoading(true);
+
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          "Απαιτείται άδεια",
+          "Χρειάζεται πρόσβαση στη συλλογή φωτογραφιών."
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 0.9,
+      });
+
+      if (!result.canceled && result.assets.length > 0) {
+        const photo = result.assets[0];
+
+        setSelectedFile({
+          name: photo.fileName || "Λογαριασμός από φωτογραφία",
+          uri: photo.uri,
+          type: "image",
+        });
+
+        setSheetVisible(false);
+      }
+    } catch (error) {
+      Alert.alert("Σφάλμα", "Δεν ήταν δυνατή η επιλογή φωτογραφίας.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const takePhoto = async () => {
+    try {
+      setLoading(true);
+
+      const permission =
+        await ImagePicker.requestCameraPermissionsAsync();
+
+      if (!permission.granted) {
+        Alert.alert(
+          "Απαιτείται άδεια",
+          "Χρειάζεται πρόσβαση στην κάμερα για να φωτογραφίσεις τον λογαριασμό."
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ["images"],
+        allowsEditing: false,
+        quality: 0.9,
+      });
+
+      if (!result.canceled && result.assets.length > 0) {
+        const photo = result.assets[0];
+
+        setSelectedFile({
+          name: photo.fileName || "Νέα φωτογραφία λογαριασμού",
+          uri: photo.uri,
+          type: "image",
+        });
+
+        setSheetVisible(false);
+      }
+    } catch (error) {
+      Alert.alert("Σφάλμα", "Δεν ήταν δυνατή η χρήση της κάμερας.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const removeFile = () => {
+    setSelectedFile(null);
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar
+        barStyle="dark-content"
+        backgroundColor="#F5F7FB"
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.container}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* HEADER */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.logo}>
+              BillFlow<Text style={styles.logoDot}>.</Text>
+            </Text>
+            <Text style={styles.subtitle}>
+              SMART BILL MANAGEMENT
+            </Text>
+          </View>
+
+          <Pressable
+            style={styles.profile}
+            onPress={() =>
+              Alert.alert("BillFlow", "Οι ρυθμίσεις έρχονται σύντομα.")
+            }
+          >
+            <Text style={styles.profileIcon}>G</Text>
+          </Pressable>
+        </View>
+
+        {/* WELCOME */}
+        <View style={styles.welcome}>
+          <Text style={styles.greeting}>Καλώς ήρθες 👋</Text>
+
+          <Text style={styles.heading}>
+            Οι λογαριασμοί σου,{"\n"}
+            <Text style={styles.headingBlue}>
+              πιο απλοί από ποτέ.
+            </Text>
+          </Text>
+
+          <Text style={styles.description}>
+            Ανέβασε έναν λογαριασμό ρεύματος και άφησε την
+            τεχνητή νοημοσύνη να αναλάβει την καταχώριση.
+          </Text>
+        </View>
+
+        {/* MAIN CARD */}
+        <View style={styles.heroCard}>
+          <View style={styles.heroTop}>
+            <View style={styles.aiBadge}>
+              <Text style={styles.aiBadgeText}>✦ AI POWERED</Text>
+            </View>
+
+            <Text style={styles.heroIcon}>⚡</Text>
+          </View>
+
+          <Text style={styles.heroTitle}>
+            Έτοιμος για{"\n"}νέο λογαριασμό;
+          </Text>
+
+          <Text style={styles.heroDescription}>
+            PDF ή φωτογραφία. Η εξαγωγή των στοιχείων
+            γίνεται αυτόματα.
+          </Text>
+
+          <Pressable
+            style={styles.primaryButton}
+            onPress={() => setSheetVisible(true)}
+          >
+            <Text style={styles.primaryButtonText}>
+              +  Νέος λογαριασμός
+            </Text>
+            <Text style={styles.arrow}>→</Text>
+          </Pressable>
+        </View>
+
+        {/* SELECTED FILE */}
+        {selectedFile && (
+          <View style={styles.selectedCard}>
+            <View style={styles.selectedIcon}>
+              <Text style={styles.selectedEmoji}>
+                {selectedFile.type === "pdf" ? "📄" : "🖼️"}
+              </Text>
+            </View>
+
+            <View style={styles.selectedInfo}>
+              <Text style={styles.selectedLabel}>
+                ΕΠΙΛΕΓΜΕΝΟ ΑΡΧΕΙΟ
+              </Text>
+              <Text style={styles.selectedName} numberOfLines={2}>
+                {selectedFile.name}
+              </Text>
+              <Text style={styles.selectedStatus}>
+                ✓ Επιλέχθηκε επιτυχώς
+              </Text>
+            </View>
+
+            <Pressable onPress={removeFile} style={styles.removeButton}>
+              <Text style={styles.removeText}>✕</Text>
+            </Pressable>
+
+            {selectedFile.type === "image" && (
+              <Image
+                source={{ uri: selectedFile.uri }}
+                style={styles.previewImage}
+              />
+            )}
+          </View>
+        )}
+
+        {/* HOW IT WORKS */}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Πώς λειτουργεί</Text>
+          <Text style={styles.sectionCaption}>3 απλά βήματα</Text>
+        </View>
+
+        <View style={styles.featureCard}>
+          <View style={styles.featureIcon}>
+            <Text style={styles.featureEmoji}>📄</Text>
+          </View>
+          <View style={styles.featureText}>
+            <Text style={styles.featureTitle}>
+              01. Ανέβασε τον λογαριασμό
+            </Text>
+            <Text style={styles.featureDescription}>
+              PDF ή φωτογραφία από το κινητό σου.
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.featureCard}>
+          <View style={styles.featureIcon}>
+            <Text style={styles.featureEmoji}>✦</Text>
+          </View>
+          <View style={styles.featureText}>
+            <Text style={styles.featureTitle}>
+              02. Αυτόματη αναγνώριση
+            </Text>
+            <Text style={styles.featureDescription}>
+              Το AI εντοπίζει τα απαραίτητα στοιχεία.
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.featureCard}>
+          <View style={styles.featureIcon}>
+            <Text style={styles.featureEmoji}>✓</Text>
+          </View>
+          <View style={styles.featureText}>
+            <Text style={styles.featureTitle}>
+              03. Έλεγχος και επιβεβαίωση
+            </Text>
+            <Text style={styles.featureDescription}>
+              Ελέγχεις τα στοιχεία πριν την εξαγωγή.
+            </Text>
+          </View>
+        </View>
+
+        <Text style={styles.footer}>
+          BILLFLOW  •  POWERED BY AI
+        </Text>
+      </ScrollView>
+
+      {/* UPLOAD BOTTOM SHEET */}
+      <Modal
+        visible={sheetVisible}
+        transparent
+        animationType="slide"
+        statusBarTranslucent
+        onRequestClose={() => setSheetVisible(false)}
+      >
+        <View style={styles.modalContainer}>
+          <Pressable
+            style={styles.modalBackdrop}
+            onPress={() => setSheetVisible(false)}
+          />
+
+          <View style={styles.bottomSheet}>
+            <View style={styles.sheetHandle} />
+
+            <View style={styles.sheetHeader}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sheetTitle}>
+                  Νέος λογαριασμός
+                </Text>
+                <Text style={styles.sheetSubtitle}>
+                  Πώς θέλεις να προσθέσεις τον λογαριασμό σου;
+                </Text>
+              </View>
+
+              <Pressable
+                style={styles.closeButton}
+                onPress={() => setSheetVisible(false)}
+              >
+                <Text style={styles.closeText}>✕</Text>
+              </Pressable>
+            </View>
+
+            <Pressable
+              style={styles.optionCard}
+              onPress={selectPDF}
+              disabled={loading}
+            >
+              <View style={[styles.optionIcon, { backgroundColor: "#EAF0FF" }]}>
+                <Text style={styles.optionEmoji}>📄</Text>
+              </View>
+
+              <View style={styles.optionInfo}>
+                <Text style={styles.optionTitle}>Επιλογή PDF</Text>
+                <Text style={styles.optionDescription}>
+                  Από τα αρχεία της συσκευής σου
+                </Text>
+              </View>
+
+              <Text style={styles.optionArrow}>›</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.optionCard}
+              onPress={selectPhoto}
+              disabled={loading}
+            >
+              <View style={[styles.optionIcon, { backgroundColor: "#E9F8F3" }]}>
+                <Text style={styles.optionEmoji}>🖼️</Text>
+              </View>
+
+              <View style={styles.optionInfo}>
+                <Text style={styles.optionTitle}>
+                  Επιλογή φωτογραφίας
+                </Text>
+                <Text style={styles.optionDescription}>
+                  Από τη συλλογή φωτογραφιών σου
+                </Text>
+              </View>
+
+              <Text style={styles.optionArrow}>›</Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.optionCard}
+              onPress={takePhoto}
+              disabled={loading}
+            >
+              <View style={[styles.optionIcon, { backgroundColor: "#FFF3E7" }]}>
+                <Text style={styles.optionEmoji}>📷</Text>
+              </View>
+
+              <View style={styles.optionInfo}>
+                <Text style={styles.optionTitle}>
+                  Χρήση κάμερας
+                </Text>
+                <Text style={styles.optionDescription}>
+                  Φωτογράφισε τον λογαριασμό σου
+                </Text>
+              </View>
+
+              <Text style={styles.optionArrow}>›</Text>
+            </Pressable>
+
+            {loading && (
+              <Text style={styles.loadingText}>
+                Παρακαλώ περίμενε...
+              </Text>
+            )}
+
+            <Text style={styles.sheetFooter}>
+              Υποστηρίζονται αρχεία PDF και εικόνες.
+            </Text>
+          </View>
+        </View>
+      </Modal>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: "#F5F7FB",
+  },
+  container: {
+    paddingHorizontal: 24,
+    paddingTop: 16,
+    paddingBottom: 36,
+  },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 38,
+  },
+  logo: {
+    fontSize: 27,
+    fontWeight: "800",
+    color: "#15243B",
+    letterSpacing: -1,
+  },
+  logoDot: {
+    color: "#3678F6",
+  },
+  subtitle: {
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 2,
+    color: "#8290A5",
+    marginTop: 3,
+  },
+  profile: {
+    width: 44,
+    height: 44,
+    borderRadius: 16,
+    backgroundColor: "#E5ECF9",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  profileIcon: {
+    color: "#3678F6",
+    fontSize: 18,
+    fontWeight: "800",
+  },
+  welcome: {
+    marginBottom: 26,
+  },
+  greeting: {
+    color: "#64748B",
+    fontSize: 15,
+    fontWeight: "600",
+    marginBottom: 12,
+  },
+  heading: {
+    color: "#15243B",
+    fontSize: 31,
+    fontWeight: "800",
+    lineHeight: 39,
+    letterSpacing: -1,
+  },
+  headingBlue: {
+    color: "#3678F6",
+  },
+  description: {
+    color: "#748197",
+    fontSize: 14,
+    lineHeight: 23,
+    marginTop: 13,
+  },
+  heroCard: {
+    backgroundColor: "#15243B",
+    borderRadius: 26,
+    padding: 23,
+    marginBottom: 34,
+  },
+  heroTop: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 22,
+  },
+  aiBadge: {
+    backgroundColor: "#263B5C",
+    borderRadius: 20,
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+  },
+  aiBadgeText: {
+    color: "#83B3FF",
+    fontSize: 10,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  heroIcon: {
+    fontSize: 29,
+  },
+  heroTitle: {
+    color: "#FFFFFF",
+    fontSize: 27,
+    lineHeight: 34,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+  },
+  heroDescription: {
+    color: "#B8C5D8",
+    fontSize: 13,
+    lineHeight: 21,
+    marginTop: 12,
+    marginBottom: 23,
+  },
+  primaryButton: {
+    backgroundColor: "#3678F6",
+    borderRadius: 15,
+    minHeight: 54,
+    paddingHorizontal: 17,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  primaryButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+  },
+  arrow: {
+    color: "#FFFFFF",
+    fontSize: 23,
+  },
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginBottom: 17,
+  },
+  sectionTitle: {
+    color: "#15243B",
+    fontSize: 19,
+    fontWeight: "800",
+  },
+  sectionCaption: {
+    color: "#8995A8",
+    fontSize: 12,
+  },
+  featureCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    shadowColor: "#14243D",
+    shadowOpacity: 0.035,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 2,
+  },
+  featureIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 15,
+    backgroundColor: "#EDF3FF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 13,
+  },
+  featureEmoji: {
+    fontSize: 20,
+    color: "#3678F6",
+  },
+  featureText: {
+    flex: 1,
+  },
+  featureTitle: {
+    color: "#25354C",
+    fontSize: 13,
+    fontWeight: "700",
+  },
+  featureDescription: {
+    color: "#8490A2",
+    fontSize: 11,
+    marginTop: 5,
+  },
+  footer: {
+    textAlign: "center",
+    color: "#A3ADBC",
+    fontSize: 9,
+    fontWeight: "700",
+    letterSpacing: 2,
+    marginTop: 25,
+  },
+
+  // Selected file
+  selectedCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 15,
+    marginBottom: 30,
+    flexDirection: "row",
+    alignItems: "center",
+    shadowColor: "#14243D",
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 2,
+  },
+  selectedIcon: {
+    width: 46,
+    height: 46,
+    borderRadius: 14,
+    backgroundColor: "#EDF3FF",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 12,
+  },
+  selectedEmoji: {
+    fontSize: 21,
+  },
+  selectedInfo: {
+    flex: 1,
+  },
+  selectedLabel: {
+    color: "#8A97A9",
+    fontSize: 9,
+    fontWeight: "800",
+    letterSpacing: 1,
+  },
+  selectedName: {
+    color: "#25354C",
+    fontSize: 12,
+    fontWeight: "700",
+    marginTop: 4,
+  },
+  selectedStatus: {
+    color: "#269B72",
+    fontSize: 10,
+    marginTop: 4,
+    fontWeight: "600",
+  },
+  removeButton: {
+    padding: 8,
+  },
+  removeText: {
+    color: "#8A97A9",
+    fontSize: 17,
+  },
+  previewImage: {
+    width: 50,
+    height: 50,
+    borderRadius: 10,
+    marginLeft: 8,
+  },
+
+  // Bottom sheet
+  modalContainer: {
+    flex: 1,
+    justifyContent: "flex-end",
+  },
+  modalBackdrop: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(10, 22, 42, 0.55)",
+  },
+  bottomSheet: {
+    backgroundColor: "#F8FAFE",
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    paddingHorizontal: 24,
+    paddingTop: 12,
+    paddingBottom: 35,
+  },
+  sheetHandle: {
+    width: 42,
+    height: 5,
+    borderRadius: 5,
+    backgroundColor: "#CBD4E1",
+    alignSelf: "center",
+    marginBottom: 25,
+  },
+  sheetHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: 22,
+  },
+  sheetTitle: {
+    color: "#15243B",
+    fontSize: 22,
+    fontWeight: "800",
+  },
+  sheetSubtitle: {
+    color: "#8290A5",
+    fontSize: 12,
+    lineHeight: 19,
+    marginTop: 6,
+  },
+  closeButton: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: "#E9EEF6",
+    alignItems: "center",
+    justifyContent: "center",
+    marginLeft: 10,
+  },
+  closeText: {
+    color: "#53647B",
+    fontSize: 16,
+    fontWeight: "700",
+  },
+  optionCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 14,
+    marginBottom: 12,
+    flexDirection: "row",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#EDF0F6",
+  },
+  optionIcon: {
+    width: 50,
+    height: 50,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: 14,
+  },
+  optionEmoji: {
+    fontSize: 23,
+  },
+  optionInfo: {
+    flex: 1,
+  },
+  optionTitle: {
+    color: "#1C2C45",
+    fontSize: 14,
+    fontWeight: "800",
+  },
+  optionDescription: {
+    color: "#8995A8",
+    fontSize: 11,
+    marginTop: 5,
+  },
+  optionArrow: {
+    color: "#3678F6",
+    fontSize: 27,
+    fontWeight: "400",
+    marginLeft: 8,
+  },
+  loadingText: {
+    textAlign: "center",
+    color: "#3678F6",
+    fontSize: 12,
+    fontWeight: "700",
+    marginTop: 5,
+  },
+  sheetFooter: {
+    textAlign: "center",
+    color: "#9AA5B5",
+    fontSize: 10,
+    marginTop: 12,
+  },
+});
