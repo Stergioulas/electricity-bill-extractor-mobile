@@ -1,38 +1,38 @@
 # BillFlow Mobile
 
-A mobile application for extracting key information from Greek electricity bills using Google Gemini AI.
+Μια εφαρμογή για κινητά που εξάγει βασικά στοιχεία από ελληνικούς λογαριασμούς ηλεκτρικής ενέργειας, χρησιμοποιώντας την τεχνητή νοημοσύνη Google Gemini.
 
-The project contains an **Expo / React Native** mobile app and a **Python / FastAPI** backend. A user can select a PDF or image of an electricity bill, take a photo, review and edit the extracted fields, then confirm and share the result as JSON.
+Το project αποτελείται από μια εφαρμογή **Expo / React Native** και ένα backend σε **Python / FastAPI**. Ο χρήστης μπορεί να επιλέξει ένα PDF ή μια εικόνα λογαριασμού, να τραβήξει φωτογραφία, να ελέγξει και να επεξεργαστεί τα πεδία που αναγνωρίστηκαν και, στη συνέχεια, να επιβεβαιώσει και να κοινοποιήσει τα αποτελέσματα σε μορφή JSON.
 
-> **Project status:** Working prototype. The app has been tested locally with an iPhone using Expo Go and a FastAPI backend running on the same local network. It is not a production deployment.
+> **Κατάσταση project:** Λειτουργικό πρωτότυπο. Η εφαρμογή έχει δοκιμαστεί τοπικά σε iPhone μέσω του Expo Go, με το backend FastAPI να εκτελείται στο ίδιο τοπικό δίκτυο. Δεν αποτελεί ακόμη εφαρμογή παραγωγικής λειτουργίας.
 
-## Features
+## Δυνατότητες
 
-- Select an electricity bill as a PDF from the device.
-- Select an existing photo or take a new photo.
-- Send the file to the FastAPI backend.
-- Extract bill information with Google Gemini.
-- Review and edit the extracted values before confirmation.
-- Confirm the data and share the resulting JSON.
-- Display extraction metadata such as model, response time and token usage.
+- Επιλογή λογαριασμού ηλεκτρικού ρεύματος σε μορφή PDF από τη συσκευή.
+- Επιλογή υπάρχουσας φωτογραφίας ή λήψη νέας φωτογραφίας.
+- Αποστολή του αρχείου στο backend FastAPI.
+- Εξαγωγή στοιχείων του λογαριασμού μέσω Google Gemini.
+- Έλεγχος και επεξεργασία των πεδίων πριν από την επιβεβαίωση.
+- Επιβεβαίωση των στοιχείων και κοινοποίηση του αποτελέσματος σε μορφή JSON.
+- Εμφάνιση πληροφοριών για την εξαγωγή, όπως το μοντέλο, ο χρόνος απόκρισης και η χρήση tokens.
 
-### Extracted fields
+### Πεδία που εξάγονται
 
-| Field | Description |
+| Πεδίο | Περιγραφή |
 |---|---|
-| `full_name` | Customer / account holder name |
-| `street_address` | Supply address (street and number) |
-| `postal_code` | Postal code of the supply address |
-| `city_or_area` | City or area of the supply address |
-| `supply_number` | Electricity supply number |
-| `provider` | Electricity provider |
-| `field_notes` | Notes about unclear or uncertain fields |
+| `full_name` | Ονοματεπώνυμο πελάτη / δικαιούχου |
+| `street_address` | Διεύθυνση παροχής (οδός και αριθμός) |
+| `postal_code` | Ταχυδρομικός κώδικας της διεύθυνσης παροχής |
+| `city_or_area` | Πόλη ή περιοχή της διεύθυνσης παροχής |
+| `supply_number` | Αριθμός παροχής ηλεκτρικής ενέργειας |
+| `provider` | Πάροχος ηλεκτρικής ενέργειας |
+| `field_notes` | Σημειώσεις για πεδία που δεν αναγνωρίστηκαν με σαφήνεια ή χρειάζονται έλεγχο |
 
-The application is designed to identify the **supply address**, not a separate mailing address, when the two differ. Users should always review the extracted information before confirming it.
+Η εφαρμογή έχει σχεδιαστεί ώστε να εντοπίζει τη **διεύθυνση της παροχής** και όχι μια διαφορετική διεύθυνση αλληλογραφίας, όταν αυτές δεν ταυτίζονται. Ο χρήστης πρέπει πάντα να ελέγχει τα στοιχεία που εξάγονται πριν τα επιβεβαιώσει.
 
-## Technology stack
+## Τεχνολογίες
 
-### Mobile
+### Εφαρμογή κινητού
 - React Native
 - Expo
 - TypeScript
@@ -48,23 +48,23 @@ The application is designed to identify the **supply address**, not a separate m
 - Pydantic
 - python-dotenv
 
-### AI
+### Τεχνητή νοημοσύνη
 - Google Gemini API
-- Default model: `gemini-3.5-flash-lite`
+- Προεπιλεγμένο μοντέλο: `gemini-3.5-flash-lite`
 
-## Project structure
+## Δομή project
 
 ```text
 electricity-bill-extractor-mobile/
 ├── backend/
-│   ├── .env                  # Create locally; never commit
+│   ├── .env                  # Δημιουργείται τοπικά — δεν ανεβαίνει στο Git
 │   ├── .gitignore
-│   ├── extractor.py          # Gemini extraction logic
-│   ├── main.py               # FastAPI application and endpoints
-│   └── models.py             # Pydantic response model
+│   ├── extractor.py          # Λογική εξαγωγής μέσω Gemini
+│   ├── main.py               # Εφαρμογή FastAPI και endpoints
+│   └── models.py             # Μοντέλο δεδομένων Pydantic
 │
 ├── mobile/
-│   ├── App.tsx               # Main mobile application
+│   ├── App.tsx               # Κύρια εφαρμογή κινητού
 │   ├── app.json
 │   ├── package.json
 │   ├── package-lock.json
@@ -74,35 +74,35 @@ electricity-bill-extractor-mobile/
 └── README.md
 ```
 
-## Requirements
+## Προαπαιτούμενα
 
-- Python 3.10 or newer
-- Node.js (LTS recommended) and npm
-- A Google Gemini API key
-- Expo Go on a physical iOS or Android device for local testing
-- Mobile device and development computer connected to the same Wi-Fi network when using the local backend
+- Python 3.10 ή νεότερη έκδοση
+- Node.js (συνιστάται η έκδοση LTS) και npm
+- Ένα API key για το Google Gemini
+- Η εφαρμογή Expo Go σε φυσική συσκευή iOS ή Android για τοπικές δοκιμές
+- Η κινητή συσκευή και ο υπολογιστής ανάπτυξης να είναι συνδεδεμένα στο ίδιο δίκτυο Wi-Fi, όταν χρησιμοποιείται τοπικό backend
 
-## Setup and run locally
+## Εγκατάσταση και τοπική εκτέλεση
 
-Follow these steps from the repository root.
+Ακολούθησε τα παρακάτω βήματα από τον κεντρικό φάκελο του repository.
 
-### 1. Clone the repository
+### 1. Κλωνοποίηση του repository
 
 ```bash
 git clone https://github.com/Stergioulas/electricity-bill-extractor-mobile.git
 cd electricity-bill-extractor-mobile
 ```
 
-### 2. Configure the backend
+### 2. Ρύθμιση του backend
 
-Open a terminal in the `backend` directory:
+Άνοιξε ένα τερματικό μέσα στον φάκελο `backend`:
 
 ```bash
 cd backend
 python -m venv .venv
 ```
 
-Activate the virtual environment.
+Ενεργοποίησε το εικονικό περιβάλλον Python.
 
 **Windows PowerShell:**
 ```powershell
@@ -114,37 +114,37 @@ Activate the virtual environment.
 source .venv/bin/activate
 ```
 
-Install the backend dependencies:
+Εγκατάστησε τις απαιτούμενες βιβλιοθήκες:
 
 ```bash
 pip install fastapi "uvicorn[standard]" python-multipart google-genai pydantic python-dotenv
 ```
 
-Create a file named `.env` inside the `backend` folder:
+Δημιούργησε ένα αρχείο με όνομα `.env` μέσα στον φάκελο `backend`:
 
 ```env
 GEMINI_API_KEY=your_google_gemini_api_key
 GEMINI_MODEL=gemini-3.5-flash-lite
 ```
 
-Replace the placeholder with your own Gemini API key. Keep this key in the backend only. **Never put the API key in the mobile app or commit the `.env` file to GitHub.**
+Αντικατάστησε το ενδεικτικό κείμενο με το δικό σου Gemini API key. Το κλειδί πρέπει να παραμένει αποκλειστικά στο backend. **Μην το προσθέσεις ποτέ στον κώδικα της εφαρμογής κινητού και μην ανεβάσεις το αρχείο `.env` στο GitHub.**
 
-Start the API:
+Εκκίνησε το API:
 
 ```bash
 uvicorn main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
-Keep this terminal open while using the mobile app.
+Άφησε αυτό το τερματικό ανοιχτό όσο χρησιμοποιείς την εφαρμογή κινητού.
 
-### 3. Check that the backend is running
+### 3. Έλεγχος λειτουργίας του backend
 
-On the development computer, open:
+Στον υπολογιστή ανάπτυξης άνοιξε τις παρακάτω διευθύνσεις:
 
-- Health check: `http://127.0.0.1:8000/health`
-- Interactive API documentation: `http://127.0.0.1:8000/docs`
+- Έλεγχος κατάστασης: `http://127.0.0.1:8000/health`
+- Διαδραστική τεκμηρίωση API: `http://127.0.0.1:8000/docs`
 
-The health check should return a JSON response similar to:
+Ο έλεγχος κατάστασης θα πρέπει να επιστρέφει μια απάντηση JSON παρόμοια με την παρακάτω:
 
 ```json
 {
@@ -153,25 +153,25 @@ The health check should return a JSON response similar to:
 }
 ```
 
-### 4. Configure the mobile app to reach the backend
+### 4. Σύνδεση της εφαρμογής κινητού με το backend
 
-Find the `API_BASE_URL` constant near the top of `mobile/App.tsx`.
+Εντόπισε τη σταθερά `API_BASE_URL` κοντά στην αρχή του αρχείου `mobile/App.tsx`.
 
-Set it to the development computer's local network IP address, for example:
+Όρισε τη διεύθυνση IP του υπολογιστή σου στο τοπικό δίκτυο, για παράδειγμα:
 
 ```ts
 const API_BASE_URL = "http://192.168.1.37:8000";
 ```
 
-Replace `192.168.1.37` with the computer's current LAN IP address. On Windows, run `ipconfig` and look for the IPv4 address of the active network adapter.
+Αντικατάστησε το `192.168.1.37` με την τρέχουσα τοπική IP του υπολογιστή σου. Στα Windows, εκτέλεσε την εντολή `ipconfig` και εντόπισε τη διεύθυνση IPv4 του ενεργού προσαρμογέα δικτύου.
 
-The phone and computer must be on the same Wi-Fi network. The backend must be started with `--host 0.0.0.0` so that the phone can reach it. If the connection fails, check the IP address and Windows Firewall rules for port `8000`.
+Το κινητό και ο υπολογιστής πρέπει να είναι συνδεδεμένα στο ίδιο Wi-Fi. Το backend πρέπει να εκκινεί με την παράμετρο `--host 0.0.0.0`, ώστε να είναι προσβάσιμο από το κινητό. Αν η σύνδεση αποτύχει, έλεγξε τη διεύθυνση IP και τους κανόνες του Windows Firewall για τη θύρα `8000`.
 
-> The example IP address is specific to one local network and will usually need to be changed on another computer or network.
+> Η παραπάνω IP είναι ενδεικτική και αφορά ένα συγκεκριμένο τοπικό δίκτυο. Συνήθως θα χρειαστεί να την αλλάξεις αν χρησιμοποιείς διαφορετικό υπολογιστή ή δίκτυο.
 
-### 5. Install and start the mobile app
+### 5. Εγκατάσταση και εκκίνηση της εφαρμογής κινητού
 
-Open a **second terminal** in the `mobile` directory:
+Άνοιξε ένα **δεύτερο τερματικό** μέσα στον φάκελο `mobile`:
 
 ```bash
 cd mobile
@@ -179,80 +179,80 @@ npm install
 npx expo start
 ```
 
-For a clean Metro cache, use:
+Για εκκίνηση με καθαρή προσωρινή μνήμη του Metro, χρησιμοποίησε:
 
 ```bash
 npx expo start -c
 ```
 
-Open Expo Go on the iPhone or Android device and scan the QR code displayed by Expo. Keep both the backend and Expo terminals running during local testing.
+Άνοιξε το Expo Go στο iPhone ή στη συσκευή Android και σάρωσε τον QR code που εμφανίζεται στο τερματικό. Κατά τη διάρκεια των τοπικών δοκιμών, άφησε ανοιχτά και τα δύο τερματικά: του backend και του Expo.
 
-## How to use the app
+## Οδηγίες χρήσης της εφαρμογής
 
-1. Open BillFlow in Expo Go.
-2. Tap **Νέος λογαριασμός** (New bill).
-3. Choose one of the available options:
-   - **Επιλογή PDF** — select a PDF from the device.
-   - **Επιλογή φωτογραφίας** — choose an existing image.
-   - **Χρήση κάμερας** — take a new photo of the bill.
-4. Tap **Αναγνώριση λογαριασμού** (Extract bill).
-5. Wait for the backend to send the document to Gemini and return the extracted data.
-6. Review every field and edit any incorrect or incomplete values.
-7. Tap **Επιβεβαίωση & εξαγωγή JSON** (Confirm & export JSON).
-8. Use the iOS / Android share sheet to copy, save or share the confirmed JSON.
+1. Άνοιξε το BillFlow μέσα από το Expo Go.
+2. Πάτησε **Νέος λογαριασμός**.
+3. Επίλεξε μία από τις διαθέσιμες ενέργειες:
+   - **Επιλογή PDF** — επιλογή αρχείου PDF από τη συσκευή.
+   - **Επιλογή φωτογραφίας** — επιλογή υπάρχουσας εικόνας.
+   - **Χρήση κάμερας** — λήψη νέας φωτογραφίας του λογαριασμού.
+4. Πάτησε **Αναγνώριση λογαριασμού**.
+5. Περίμενε μέχρι το backend να στείλει το έγγραφο στο Gemini και να επιστρέψουν τα αναγνωρισμένα στοιχεία.
+6. Έλεγξε όλα τα πεδία και διόρθωσε όσα στοιχεία είναι λανθασμένα ή ελλιπή.
+7. Πάτησε **Επιβεβαίωση & εξαγωγή JSON**.
+8. Χρησιμοποίησε το μενού κοινοποίησης του iOS ή Android για να αντιγράψεις, να αποθηκεύσεις ή να μοιραστείς το επιβεβαιωμένο JSON.
 
-## API endpoints
+## Διαθέσιμα API endpoints
 
-| Method | Endpoint | Purpose |
+| Μέθοδος | Endpoint | Περιγραφή |
 |---|---|---|
-| `GET` | `/` | Basic API status message |
-| `GET` | `/health` | Health check |
-| `POST` | `/api/v1/extract` | Extract fields from an uploaded bill |
+| `GET` | `/` | Βασικό μήνυμα κατάστασης του API |
+| `GET` | `/health` | Έλεγχος λειτουργίας του backend |
+| `POST` | `/api/v1/extract` | Εξαγωγή πεδίων από ανεβασμένο λογαριασμό |
 
-The extraction endpoint expects a multipart form upload with the file field named `file`.
+Το endpoint εξαγωγής δέχεται μεταφόρτωση αρχείου μέσω multipart form, με όνομα πεδίου `file`.
 
-Supported file types:
+Υποστηριζόμενοι τύποι αρχείων:
 - PDF
 - JPEG
 - PNG
 
-Maximum upload size: **15 MB**.
+Μέγιστο μέγεθος αρχείου: **15 MB**.
 
-The extraction response includes the extracted `data`, response time, token usage, model name and cost metadata.
+Η απάντηση της εξαγωγής περιλαμβάνει τα αναγνωρισμένα στοιχεία (`data`), τον χρόνο απόκρισης, τη χρήση tokens, το όνομα του μοντέλου και πληροφορίες κόστους.
 
-## Troubleshooting
+## Αντιμετώπιση προβλημάτων
 
-### The phone cannot connect to the backend
-- Confirm that the backend terminal is still running.
-- Confirm that the phone and computer are on the same Wi-Fi network.
-- Open `http://YOUR_COMPUTER_IP:8000/health` in the phone's browser.
-- Check the `API_BASE_URL` value in `mobile/App.tsx`.
-- Check whether Windows Firewall is blocking inbound connections to port `8000`.
+### Το κινητό δεν μπορεί να συνδεθεί με το backend
+- Βεβαιώσου ότι το τερματικό του backend παραμένει ανοιχτό και η υπηρεσία εκτελείται.
+- Έλεγξε ότι το κινητό και ο υπολογιστής είναι συνδεδεμένα στο ίδιο Wi-Fi.
+- Άνοιξε από τον browser του κινητού τη διεύθυνση `http://YOUR_COMPUTER_IP:8000/health`.
+- Έλεγξε την τιμή του `API_BASE_URL` στο αρχείο `mobile/App.tsx`.
+- Έλεγξε αν το Windows Firewall αποκλείει τις εισερχόμενες συνδέσεις στη θύρα `8000`.
 
-### The backend reports that the API key is missing
-- Confirm that `backend/.env` exists.
-- Check that `GEMINI_API_KEY` is set correctly.
-- Restart Uvicorn after changing the `.env` file.
-- Never share or commit the API key.
+### Το backend εμφανίζει ότι λείπει το API key
+- Βεβαιώσου ότι υπάρχει το αρχείο `backend/.env`.
+- Έλεγξε ότι η μεταβλητή `GEMINI_API_KEY` έχει οριστεί σωστά.
+- Κάνε επανεκκίνηση του Uvicorn αφού αλλάξεις το αρχείο `.env`.
+- Μη μοιράζεσαι και μην ανεβάζεις το API key στο GitHub.
 
-### The upload is rejected
-- Use a PDF, JPG/JPEG or PNG file.
-- Make sure the file is not empty and does not exceed 15 MB.
-- Check the backend terminal for the detailed error.
+### Η μεταφόρτωση του αρχείου απορρίπτεται
+- Χρησιμοποίησε αρχείο PDF, JPG/JPEG ή PNG.
+- Βεβαιώσου ότι το αρχείο δεν είναι κενό και δεν ξεπερνά τα 15 MB.
+- Έλεγξε το τερματικό του backend για περισσότερες πληροφορίες σχετικά με το σφάλμα.
 
-### Gemini is temporarily unavailable
-The backend retries certain temporary Gemini capacity and rate-limit errors. If the request still fails, wait briefly and try again.
+### Το Gemini δεν είναι προσωρινά διαθέσιμο
+Το backend επαναλαμβάνει αυτόματα ορισμένα αιτήματα όταν προκύπτουν προσωρινά προβλήματα διαθεσιμότητας ή όρια αιτημάτων του Gemini. Αν το αίτημα εξακολουθεί να αποτυγχάνει, περίμενε λίγο και δοκίμασε ξανά.
 
-## Security and limitations
+## Ασφάλεια και περιορισμοί
 
-- The Gemini API key is stored on the backend, not in the mobile application.
-- The current setup is intended for local development and demonstration.
-- The backend currently allows broad CORS origins for development; restrict these before a production deployment.
-- The app uses a local network IP address to reach the development backend. A public deployment requires a secure hosted API URL and HTTPS.
-- The prototype does not include user authentication, cloud storage, multi-user history or production monitoring.
-- Extracted data may contain personal information. Only use bills you are authorized to process, review the results carefully, and avoid using real customer bills for public demonstrations.
-- The user must verify all extracted fields before relying on them.
+- Το Gemini API key αποθηκεύεται στο backend και όχι στην εφαρμογή κινητού.
+- Η τρέχουσα ρύθμιση προορίζεται για τοπική ανάπτυξη και επίδειξη.
+- Το backend επιτρέπει προς το παρόν ευρεία πρόσβαση CORS για λόγους ανάπτυξης. Πριν από μια παραγωγική εγκατάσταση, οι επιτρεπόμενες προελεύσεις πρέπει να περιοριστούν.
+- Η εφαρμογή χρησιμοποιεί τοπική διεύθυνση IP για να επικοινωνεί με το backend. Για δημόσια διάθεση απαιτείται φιλοξενία του API σε διακομιστή με ασφαλή δημόσια διεύθυνση και HTTPS.
+- Το πρωτότυπο δεν περιλαμβάνει πιστοποίηση χρηστών, αποθήκευση σε cloud, ιστορικό πολλών χρηστών ή παρακολούθηση παραγωγικής λειτουργίας.
+- Τα δεδομένα που εξάγονται ενδέχεται να περιλαμβάνουν προσωπικές πληροφορίες. Να χρησιμοποιείς μόνο λογαριασμούς για τους οποίους έχεις σχετική εξουσιοδότηση, να ελέγχεις προσεκτικά τα αποτελέσματα και να αποφεύγεις τη χρήση πραγματικών λογαριασμών πελατών σε δημόσιες επιδείξεις.
+- Ο χρήστης πρέπει να επαληθεύει όλα τα πεδία που εξάγονται πριν βασιστεί σε αυτά.
 
-## License
+## Άδεια χρήσης
 
-See the [LICENSE](mobile/LICENSE) file in the mobile application directory.
+Δες το αρχείο [LICENSE](mobile/LICENSE), που βρίσκεται στον φάκελο της εφαρμογής κινητού.
