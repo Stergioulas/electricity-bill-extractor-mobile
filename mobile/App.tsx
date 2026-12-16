@@ -10,6 +10,8 @@ import {
   StatusBar,
   StyleSheet,
   Text,
+  TextInput,
+  Share,
   View,
 } from "react-native";
 
@@ -55,6 +57,15 @@ export default function App() {
   const [extracting, setExtracting] = useState(false);
   const [extractionResult, setExtractionResult] =
     useState<ExtractionResponse | null>(null);
+  const [editableData, setEditableData] = useState({
+    full_name: "",
+    street_address: "",
+    postal_code: "",
+    city_or_area: "",
+    supply_number: "",
+    provider: "",
+  });
+  const [confirmedJson, setConfirmedJson] = useState<string | null>(null);
 
   const selectPDF = async () => {
     try {
@@ -196,6 +207,15 @@ const extractBill = async () => {
     }
 
     setExtractionResult(result);
+    setEditableData({
+      full_name: result.data.full_name || "",
+      street_address: result.data.street_address || "",
+      postal_code: result.data.postal_code || "",
+      city_or_area: result.data.city_or_area || "",
+      supply_number: result.data.supply_number || "",
+      provider: result.data.provider || "",
+    });
+    setConfirmedJson(null);
 
     Alert.alert(
       "Επιτυχία!",
@@ -212,9 +232,33 @@ const extractBill = async () => {
   }
 };
 
+  const updateField = (field: keyof typeof editableData, value: string) => {
+    setEditableData((current) => ({ ...current, [field]: value }));
+    setConfirmedJson(null);
+  };
+
+  const confirmAndExport = async () => {
+    const confirmedData = {
+      ...editableData,
+      field_notes: extractionResult?.data.field_notes || [],
+    };
+    const json = JSON.stringify(confirmedData, null, 2);
+    setConfirmedJson(json);
+
+    try {
+      await Share.share({
+        title: "BillFlow - Επιβεβαιωμένα στοιχεία",
+        message: json,
+      });
+    } catch {
+      Alert.alert("Σφάλμα", "Δεν ήταν δυνατή η κοινοποίηση του JSON.");
+    }
+  };
+
   const removeFile = () => {
     setSelectedFile(null);
     setExtractionResult(null);
+    setConfirmedJson(null);
   };
 
   return (
@@ -349,48 +393,68 @@ const extractBill = async () => {
 )}
 
        {extractionResult && (
-  <View style={styles.resultCard}>
-    <Text style={styles.resultTitle}>
-      Αποτελέσματα αναγνώρισης
-    </Text>
+          <View style={styles.resultCard}>
+            <Text style={styles.resultTitle}>Έλεγχος στοιχείων</Text>
+            <Text style={styles.resultIntro}>
+              Έλεγξε τα στοιχεία που αναγνώρισε το Gemini. Μπορείς να τα διορθώσεις πριν από την επιβεβαίωση.
+            </Text>
 
-    <Text style={styles.resultLabel}>Ονοματεπώνυμο</Text>
-    <Text style={styles.resultValue}>
-      {extractionResult.data.full_name || "Δεν βρέθηκε"}
-    </Text>
+            <Text style={styles.resultLabel}>Ονοματεπώνυμο</Text>
+            <TextInput style={styles.resultInput} value={editableData.full_name}
+              onChangeText={(value) => updateField("full_name", value)} placeholder="Ονοματεπώνυμο" />
 
-    <Text style={styles.resultLabel}>Διεύθυνση</Text>
-    <Text style={styles.resultValue}>
-      {extractionResult.data.street_address || "Δεν βρέθηκε"}
-    </Text>
+            <Text style={styles.resultLabel}>Διεύθυνση</Text>
+            <TextInput style={styles.resultInput} value={editableData.street_address}
+              onChangeText={(value) => updateField("street_address", value)} placeholder="Οδός και αριθμός" />
 
-    <Text style={styles.resultLabel}>Τ.Κ.</Text>
-    <Text style={styles.resultValue}>
-      {extractionResult.data.postal_code || "Δεν βρέθηκε"}
-    </Text>
+            <Text style={styles.resultLabel}>Τ.Κ.</Text>
+            <TextInput style={styles.resultInput} value={editableData.postal_code}
+              onChangeText={(value) => updateField("postal_code", value)} placeholder="Ταχυδρομικός κώδικας"
+              keyboardType="number-pad" />
 
-    <Text style={styles.resultLabel}>Πόλη / Περιοχή</Text>
-    <Text style={styles.resultValue}>
-      {extractionResult.data.city_or_area || "Δεν βρέθηκε"}
-    </Text>
+            <Text style={styles.resultLabel}>Πόλη / Περιοχή</Text>
+            <TextInput style={styles.resultInput} value={editableData.city_or_area}
+              onChangeText={(value) => updateField("city_or_area", value)} placeholder="Πόλη / Περιοχή" />
 
-    <Text style={styles.resultLabel}>Αριθμός παροχής</Text>
-    <Text style={styles.resultValue}>
-      {extractionResult.data.supply_number || "Δεν βρέθηκε"}
-    </Text>
+            <Text style={styles.resultLabel}>Αριθμός παροχής</Text>
+            <TextInput style={styles.resultInput} value={editableData.supply_number}
+              onChangeText={(value) => updateField("supply_number", value)} placeholder="Αριθμός παροχής" />
 
-    <Text style={styles.resultLabel}>Πάροχος</Text>
-    <Text style={styles.resultValue}>
-      {extractionResult.data.provider || "Δεν βρέθηκε"}
-    </Text>
+            <Text style={styles.resultLabel}>Πάροχος</Text>
+            <TextInput style={styles.resultInput} value={editableData.provider}
+              onChangeText={(value) => updateField("provider", value)} placeholder="Πάροχος" />
 
-    <Text style={styles.resultMetrics}>
-      Χρόνος: {extractionResult.response_time_seconds.toFixed(2)} sec
-      {"\n"}
-      Tokens: {extractionResult.usage.input_tokens} / {extractionResult.usage.output_tokens}
-    </Text>
-  </View>
-)}
+            {extractionResult.data.field_notes.length > 0 && (
+              <View style={styles.notesBox}>
+                <Text style={styles.notesTitle}>Σημειώσεις αναγνώρισης</Text>
+                {extractionResult.data.field_notes.map((note, index) => (
+                  <Text key={index} style={styles.noteText}>• {note}</Text>
+                ))}
+              </View>
+            )}
+
+            <Text style={styles.resultMetrics}>
+              Χρόνος: {extractionResult.response_time_seconds.toFixed(2)} sec
+              {"\n"}
+              Tokens: {extractionResult.usage.input_tokens} / {extractionResult.usage.output_tokens}
+              {"\n"}
+              Μοντέλο: {extractionResult.model}
+            </Text>
+
+            <Pressable style={styles.confirmButton} onPress={confirmAndExport}>
+              <Text style={styles.confirmButtonText}>Επιβεβαίωση & εξαγωγή JSON</Text>
+              <Text style={styles.confirmButtonArrow}>→</Text>
+            </Pressable>
+
+            {confirmedJson && (
+              <View style={styles.jsonBox}>
+                <Text style={styles.jsonTitle}>Επιβεβαιωμένο JSON</Text>
+                <Text selectable style={styles.jsonText}>{confirmedJson}</Text>
+              </View>
+            )}
+          </View>
+        )}
+
         {/* HOW IT WORKS */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Πώς λειτουργεί</Text>
@@ -916,6 +980,80 @@ const styles = StyleSheet.create({
     color: "#9AA5B5",
     fontSize: 10,
     marginTop: 12,
+  },
+  resultIntro: {
+    color: "#64748B",
+    fontSize: 13,
+    lineHeight: 20,
+    marginBottom: 8,
+  },
+  resultInput: {
+    backgroundColor: "#F8FAFC",
+    borderWidth: 1,
+    borderColor: "#DCE3ED",
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    color: "#1E293B",
+    fontSize: 15,
+    marginTop: 6,
+  },
+  confirmButton: {
+    backgroundColor: "#16845D",
+    borderRadius: 14,
+    minHeight: 54,
+    paddingHorizontal: 16,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 22,
+  },
+  confirmButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "700",
+    flexShrink: 1,
+  },
+  confirmButtonArrow: {
+    color: "#FFFFFF",
+    fontSize: 23,
+    marginLeft: 10,
+  },
+  notesBox: {
+    backgroundColor: "#FFF8E8",
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 18,
+  },
+  notesTitle: {
+    color: "#8A5A10",
+    fontSize: 13,
+    fontWeight: "700",
+    marginBottom: 6,
+  },
+  noteText: {
+    color: "#76531E",
+    fontSize: 12,
+    lineHeight: 18,
+    marginTop: 3,
+  },
+  jsonBox: {
+    backgroundColor: "#F1F5F9",
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 16,
+  },
+  jsonTitle: {
+    color: "#172554",
+    fontSize: 14,
+    fontWeight: "700",
+    marginBottom: 8,
+  },
+  jsonText: {
+    color: "#334155",
+    fontSize: 11,
+    lineHeight: 17,
+    fontFamily: "monospace",
   },
   resultCard: {
   backgroundColor: "#FFFFFF",
